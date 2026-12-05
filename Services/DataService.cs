@@ -8,6 +8,9 @@ namespace CarCustomChecker.Services;
 internal class DataService : IDataService
 {
 	private const string serviceUrl = "https://api.mon.declarant.by/api";
+
+	// belarusborder.by drops connections from non-browser user agents (e.g. the default "RestSharp/x.y").
+	private const string BrowserUserAgent = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36";
 	private static RestClient InitClient(string url)
 	{
 		var options = new RestClientOptions(serviceUrl + url)
@@ -117,6 +120,7 @@ internal class DataService : IDataService
 			new RestClient(new RestClientOptions($"https://belarusborder.by/info/monitoring-new?token=test&checkpointId={Uri.EscapeDataString(checkpointId)}")
 			{
 				ThrowOnAnyError = true,
+				UserAgent = BrowserUserAgent,
 			}),
 			InitRequest(Method.Get));
 
@@ -149,7 +153,7 @@ internal class DataService : IDataService
         {
             var options = new RestClientOptions("https://belarusborder.by/info/checkpoint?token=bts47d5f-6420-4f74-8f78-42e8e4370cc4")
             {
-                ThrowOnAnyError = true,
+                UserAgent = BrowserUserAgent,
             };
 
             var client = new RestClient(options);
