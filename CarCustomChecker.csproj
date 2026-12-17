@@ -28,13 +28,13 @@
 	  <CreatePackage>false</CreatePackage>
 	  <CodesignProvision>CarVimChecker_dev</CodesignProvision>
 	  <CodesignKey>iPhone Developer</CodesignKey>
-		<ApplicationVersion>14</ApplicationVersion>
-    	<ApplicationDisplayVersion>1.0.14</ApplicationDisplayVersion>
+		<ApplicationVersion>15</ApplicationVersion>
+    	<ApplicationDisplayVersion>1.0.15</ApplicationDisplayVersion>
 	</PropertyGroup>
 	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net10.0-ios|AnyCPU'">
 	  <CreatePackage>false</CreatePackage>
-		<ApplicationVersion>14</ApplicationVersion>
-    	<ApplicationDisplayVersion>1.0.14</ApplicationDisplayVersion>
+		<ApplicationVersion>15</ApplicationVersion>
+    	<ApplicationDisplayVersion>1.0.15</ApplicationDisplayVersion>
 	  <CodesignProvision>CarVimChecker_ios_store</CodesignProvision>
 	  <CodesignKey>Apple Distribution: Oleg Ladyka (36WMJT4QLC)</CodesignKey>
     <EnableSGenConc>True</EnableSGenConc>
@@ -42,12 +42,12 @@
     <Registrar>static</Registrar>
 	</PropertyGroup>
 	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Debug|net10.0-android|AnyCPU'">
-	  <ApplicationVersion>14</ApplicationVersion>
-	  <ApplicationDisplayVersion>1.0.14</ApplicationDisplayVersion>
+	  <ApplicationVersion>15</ApplicationVersion>
+	  <ApplicationDisplayVersion>1.0.15</ApplicationDisplayVersion>
 	</PropertyGroup>
 	<PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net10.0-android|AnyCPU'">
-	  <ApplicationVersion>14</ApplicationVersion>
-	  <ApplicationDisplayVersion>1.0.14</ApplicationDisplayVersion>
+	  <ApplicationVersion>15</ApplicationVersion>
+	  <ApplicationDisplayVersion>1.0.15</ApplicationDisplayVersion>
 	  <!-- R8: shrink + optimize Java/DEX code (Google Play "DEX code optimization") -->
 	  <AndroidLinkTool>r8</AndroidLinkTool>
 	  <!-- The SDK default here is "disabled", which feeds R8 -dontoptimize + -dontobfuscate
@@ -88,7 +88,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="LATec.MAUI.Yandex.Ads" Version="1.0.1" />
+		<PackageReference Include="LATec.MAUI.Yandex.Ads" Version="1.0.2" />
 		<PackageReference Include="Microsoft.Maui.Controls" Version="10.0.110" />
 		<PackageReference Include="Microsoft.Maui.Controls.Compatibility" Version="10.0.110" />
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />

@@ -4,46 +4,117 @@
              xmlns:viewModels="clr-namespace:CarCustomChecker.ViewModels"
              xmlns:yandex="clr-namespace:MAUI.Yandex.Ads;assembly=MAUI.Yandex.Ads"
              x:Class="CarCustomChecker.Views.ElectronicQueue"
-             Title="Электронная очередь в зонах ожидания">
+             Title="Электронная очередь">
     <ContentPage.BindingContext>
         <viewModels:ElectronicQueueViewModel />
     </ContentPage.BindingContext>
+    <ContentPage.Resources>
+        <Style x:Key="CountPair" TargetType="HorizontalStackLayout">
+            <Setter Property="Spacing" Value="6"/>
+        </Style>
+        <!-- The vehicle icons are white, so they need a colored background in the light theme. -->
+        <Style x:Key="IconChip" TargetType="Border">
+            <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+            <Setter Property="StrokeThickness" Value="0"/>
+            <Setter Property="StrokeShape" Value="RoundRectangle 6"/>
+            <Setter Property="WidthRequest" Value="26"/>
+            <Setter Property="HeightRequest" Value="26"/>
+        </Style>
+        <Style x:Key="Caption" TargetType="Label">
+            <Setter Property="FontFamily" Value="OpenSansRegular"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Gray500}, Dark={StaticResource Gray200}}"/>
+        </Style>
+    </ContentPage.Resources>
     <Grid RowDefinitions="auto,*,auto">
-        <Grid ColumnDefinitions="90, *, *, *, *, *, *" BackgroundColor="{StaticResource Primary}" HorizontalOptions="Fill" ColumnSpacing="5" Margin="10,5"
-              HeightRequest="40">
-            <Label Grid.Column="0" VerticalOptions="Center" Text="Название" FontAttributes="Bold" FontSize="12" />
-            <Image Grid.Column="1" VerticalOptions="Center" Source="car2.png" HeightRequest="30" WidthRequest="30"/>
-            <Image Grid.Column="2" VerticalOptions="Center" Source="truck.png" HeightRequest="30" WidthRequest="30" />
-            <Image Grid.Column="3" VerticalOptions="Center" Source="bus.png" HeightRequest="30" WidthRequest="30" />
-            <Image Grid.Column="4" VerticalOptions="Center" Source="moto.png" HeightRequest="30" WidthRequest="30" />
-            <Label Grid.Column="5" Text="Всего ТС" FontAttributes="Bold" FontSize="12" VerticalOptions="Center" HorizontalTextAlignment="Center"/>
-            <Label Grid.Column="6" Text="Приоритеты" FontAttributes="Bold" FontSize="12" VerticalOptions="Center" HorizontalTextAlignment="Center"/>
-        </Grid>
-        <RefreshView Grid.Row="1" Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsRefreshing}" RefreshColor="Gray" VerticalOptions="StartAndExpand" Margin="10,0">
-            <CollectionView ItemsSource="{Binding Items}" VerticalOptions="Fill">
+        <Label Text="{Binding StatusText}" IsVisible="{Binding StatusText, Converter={StaticResource IsNotEmptyConverter}}"
+               Style="{StaticResource Caption}" Margin="12,6"/>
+        <RefreshView Grid.Row="1" Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsRefreshing}" RefreshColor="Gray" Margin="10,0">
+            <CollectionView ItemsSource="{Binding Items}">
                 <CollectionView.ItemsLayout>
-                    <LinearItemsLayout ItemSpacing="10" Orientation="Vertical" />
+                    <LinearItemsLayout ItemSpacing="8" Orientation="Vertical" />
                 </CollectionView.ItemsLayout>
                 <CollectionView.ItemTemplate>
                     <DataTemplate>
-                        <Grid ColumnDefinitions="90, *, *, *, *, *, *" ColumnSpacing="5">
-                            <Grid.GestureRecognizers>
+                        <Border StrokeShape="RoundRectangle 10" Padding="12,10">
+                            <Border.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ElectronicQueueViewModel}}, Path=OpenZoneCommand}"
                                                       CommandParameter="{Binding .}"/>
-                            </Grid.GestureRecognizers>
-                            <Label Grid.Column="0" Text="{Binding Name}"/>
-                            <Label Grid.Column="1" Text="{Binding CountCar}" HorizontalTextAlignment="Center"/>
-                            <Label Grid.Column="2" Text="{Binding CountTruck}" HorizontalTextAlignment="Center"/>
-                            <Label Grid.Column="3" Text="{Binding CountBus}" HorizontalTextAlignment="Center"/>
-                            <Label Grid.Column="4" Text="{Binding CountMotorcycle}" HorizontalTextAlignment="Center"/>
-                            <Label Grid.Column="5" Text="{Binding CountAll}" HorizontalTextAlignment="Center"/>
-                            <Label Grid.Column="6" Text="{Binding CountPriority}" HorizontalTextAlignment="Center"/>
-                            <BoxView Color="Gray" VerticalOptions="End" HeightRequest="1" Grid.ColumnSpan="7"/>
-                        </Grid>
+                            </Border.GestureRecognizers>
+                            <Grid RowDefinitions="auto,auto,auto" ColumnDefinitions="*,auto,auto" ColumnSpacing="10" RowSpacing="8">
+                                <Label Text="{Binding Name}" FontSize="17" FontAttributes="Bold" VerticalOptions="Center"/>
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                    <Label Text="{Binding CountAll}" FontSize="24" FontAttributes="Bold" HorizontalTextAlignment="End"/>
+                                    <Label Text="всего ТС" Style="{StaticResource Caption}" HorizontalTextAlignment="End"/>
+                                </VerticalStackLayout>
+                                <Label Grid.Column="2" Text="›" FontSize="24" VerticalOptions="Center" TextColor="{StaticResource Gray400}"/>
+
+                                <Grid Grid.Row="1" Grid.ColumnSpan="3" ColumnDefinitions="*,*,*,*">
+                                    <HorizontalStackLayout Grid.Column="0" Style="{StaticResource CountPair}">
+                                        <HorizontalStackLayout.Triggers>
+                                            <DataTrigger TargetType="HorizontalStackLayout" Binding="{Binding CountCar}" Value="0">
+                                                <Setter Property="Opacity" Value="0.4"/>
+                                            </DataTrigger>
+                                        </HorizontalStackLayout.Triggers>
+                                        <Border Style="{StaticResource IconChip}">
+                                            <Image Source="car2.png" WidthRequest="20" HeightRequest="20" SemanticProperties.Description="Легковые"/>
+                                        </Border>
+                                        <Label Text="{Binding CountCar}" FontSize="16" VerticalOptions="Center"/>
+                                    </HorizontalStackLayout>
+                                    <HorizontalStackLayout Grid.Column="1" Style="{StaticResource CountPair}">
+                                        <HorizontalStackLayout.Triggers>
+                                            <DataTrigger TargetType="HorizontalStackLayout" Binding="{Binding CountTruck}" Value="0">
+                                                <Setter Property="Opacity" Value="0.4"/>
+                                            </DataTrigger>
+                                        </HorizontalStackLayout.Triggers>
+                                        <Border Style="{StaticResource IconChip}">
+                                            <Image Source="truck.png" WidthRequest="20" HeightRequest="20" SemanticProperties.Description="Грузовые"/>
+                                        </Border>
+                                        <Label Text="{Binding CountTruck}" FontSize="16" VerticalOptions="Center"/>
+                                    </HorizontalStackLayout>
+                                    <HorizontalStackLayout Grid.Column="2" Style="{StaticResource CountPair}">
+                                        <HorizontalStackLayout.Triggers>
+                                            <DataTrigger TargetType="HorizontalStackLayout" Binding="{Binding CountBus}" Value="0">
+                                                <Setter Property="Opacity" Value="0.4"/>
+                                            </DataTrigger>
+                                        </HorizontalStackLayout.Triggers>
+                                        <Border Style="{StaticResource IconChip}">
+                                            <Image Source="bus.png" WidthRequest="20" HeightRequest="20" SemanticProperties.Description="Автобусы"/>
+                                        </Border>
+                                        <Label Text="{Binding CountBus}" FontSize="16" VerticalOptions="Center"/>
+                                    </HorizontalStackLayout>
+                                    <HorizontalStackLayout Grid.Column="3" Style="{StaticResource CountPair}">
+                                        <HorizontalStackLayout.Triggers>
+                                            <DataTrigger TargetType="HorizontalStackLayout" Binding="{Binding CountMotorcycle}" Value="0">
+                                                <Setter Property="Opacity" Value="0.4"/>
+                                            </DataTrigger>
+                                        </HorizontalStackLayout.Triggers>
+                                        <Border Style="{StaticResource IconChip}">
+                                            <Image Source="moto.png" WidthRequest="20" HeightRequest="20" SemanticProperties.Description="Мотоциклы"/>
+                                        </Border>
+                                        <Label Text="{Binding CountMotorcycle}" FontSize="16" VerticalOptions="Center"/>
+                                    </HorizontalStackLayout>
+                                </Grid>
+
+                                <Label Grid.Row="2" Grid.ColumnSpan="3" Text="{Binding CountPriority, StringFormat='Приоритет: {0}'}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding CountPriority}" Value="0">
+                                            <Setter Property="Opacity" Value="0.4"/>
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </Grid>
+                        </Border>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
             </CollectionView>
         </RefreshView>
+
+        <VerticalStackLayout Grid.Row="1" IsVisible="{Binding EmptyMessage, Converter={StaticResource IsNotEmptyConverter}}"
+                             VerticalOptions="Center" HorizontalOptions="Center" Spacing="12" Padding="20">
+            <Label Text="{Binding EmptyMessage}" FontSize="16" HorizontalTextAlignment="Center"/>
+            <Button Text="Повторить" Command="{Binding RefreshCommand}" HorizontalOptions="Center"/>
+        </VerticalStackLayout>
 
         <ActivityIndicator Grid.Row="1" IsRunning="{Binding ShowLoadingIndicator}" IsVisible="{Binding ShowLoadingIndicator}" HorizontalOptions="Center" VerticalOptions="Center" WidthRequest="50" HeightRequest="50"/>
         <yandex:AdBannerView x:Name="AdBanner" Grid.Row="2" AdWidth="320" HeightRequest="50" HorizontalOptions="Center" VerticalOptions="End"/>

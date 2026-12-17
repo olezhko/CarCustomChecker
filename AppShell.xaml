@@ -26,7 +26,7 @@
         <ShellContent
 			Title="ЭО" Icon="queue.png"
 			ContentTemplate="{DataTemplate views:ElectronicQueue}"
-			Route="MainPage" />
+			Route="ElectronicQueue" />
         <ShellContent
 			Title="РПТО" Icon="customs.png"
 			ContentTemplate="{DataTemplate views:RptoList}"

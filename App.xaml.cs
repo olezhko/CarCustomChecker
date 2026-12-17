@@ -8,8 +8,9 @@ namespace CarCustomChecker
 		{
 			InitializeComponent();
 
-			MainPage = new AppShell();
 			DependencyService.Register<DataService>();
 		}
+
+		protected override Window CreateWindow(IActivationState? activationState) => new(new AppShell());
 	}
 }

@@ -33,24 +33,47 @@ public class ElectronicQueueViewModel : BaseViewModel
 
 	public async Task LoadDataAsync()
 	{
+		EmptyMessage = string.Empty;
 		IsBusy = true;
-		try
+
+		// The service returns null when the request fails.
+		ElectronicQueueResult data = await dataService.GetElectronicQueueResult();
+		if (data?.Result != null)
 		{
-            ElectronicQueueResult data = await dataService.GetElectronicQueueResult();
-            Items = new ObservableCollection<ElectronicQueue>(data.Result);
-            OnPropertyChanged(nameof(Items));
-        }
-        catch (Exception)
+			Items = new ObservableCollection<ElectronicQueue>(data.Result);
+			OnPropertyChanged(nameof(Items));
+			updatedAt = DateTime.Now;
+			StatusText = $"Обновлено в {updatedAt:HH:mm}";
+			EmptyMessage = Items.Count == 0 ? "Нет данных об очередях" : string.Empty;
+		}
+		else if (Items.Count > 0)
 		{
+			// Keep the previous data on screen, but say that it is stale.
+			StatusText = $"Не удалось обновить. Данные на {updatedAt:HH:mm}";
+		}
+		else
+		{
+			StatusText = string.Empty;
+			EmptyMessage = "Не удалось загрузить данные";
 		}
 
-        IsBusy = false;
+		IsBusy = false;
 	}
 
     #region Properties
     
 	public ObservableCollection<ElectronicQueue> Items { get; set; }
     
+	private DateTime updatedAt;
+
+	private string statusText = string.Empty;
+	/// <summary>Freshness of the shown data, or a note that the last update failed.</summary>
+	public string StatusText { get => statusText; set => SetProperty(ref statusText, value); }
+
+	private string emptyMessage = string.Empty;
+	/// <summary>Shown with a retry button when there is nothing to list; empty when hidden.</summary>
+	public string EmptyMessage { get => emptyMessage; set => SetProperty(ref emptyMessage, value); }
+
 	public ICommand RefreshCommand { get; set; }
 
 	public ICommand OpenZoneCommand { get; }
